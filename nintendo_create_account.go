@@ -12,6 +12,10 @@ import (
 )
 
 func nintendoCreateAccount(err error, client *nex.Client, callID uint32, username string, key string, groups uint32, email string, nintendoCreateAccountData *nexproto.NintendoCreateAccountData) {
+	if err != nil {
+		panic(err)
+	}
+
 	tokenBase64 := nintendoCreateAccountData.Token
 	encryptedToken, _ := base64.StdEncoding.DecodeString(tokenBase64)
 
