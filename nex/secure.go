@@ -64,7 +64,7 @@ func StartSecureServer() {
 	globals.SecureServer.SetFragmentSize(962)
 	globals.SecureServer.LibraryVersions.SetDefault(nex.NewLibraryVersion(1, 1, 0))
 	globals.SecureServer.SessionKeyLength = 16
-	globals.SecureServer.AccessKey = "REDACTED_FRIENDS_ACCESS_KEY"
+	globals.SecureServer.AccessKey = globals.ReadExternalSetting("NN_FRIENDS_ACCESS_KEY")
 	globals.SecureServer.BindPRUDPEndPoint(globals.SecureEndpoint)
 	globals.SecureServer.Listen(int(globals.Config.SecureServerPort))
 }

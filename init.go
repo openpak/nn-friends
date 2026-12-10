@@ -44,7 +44,7 @@ func init() {
 
 	globals.AuthenticationServerAccount = nex.NewAccount(nex_types.NewPID(1), "Quazal Authentication", globals.KerberosPassword, false)
 	globals.SecureServerAccount = nex.NewAccount(nex_types.NewPID(2), "Quazal Rendez-Vous", globals.KerberosPassword, false)
-	globals.GuestAccount = nex.NewAccount(nex_types.NewPID(100), "guest", "REDACTED_GUEST_PASSWORD", false)
+	globals.GuestAccount = nex.NewAccount(nex_types.NewPID(100), "guest", globals.ReadExternalSetting("NN_FRIENDS_GUEST_PASSWORD"), false)
 
 	if strings.TrimSpace(globals.Config.GRPCAPIKey) == "" {
 		globals.Logger.Warning("Insecure gRPC server detected. PN_FRIENDS_CONFIG_GRPC_API_KEY environment variable not set")

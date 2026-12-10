@@ -26,7 +26,7 @@ func StartAuthenticationServer() {
 	globals.AuthenticationServer.SetFragmentSize(962)
 	globals.AuthenticationServer.LibraryVersions.SetDefault(nex.NewLibraryVersion(1, 1, 0))
 	globals.AuthenticationServer.SessionKeyLength = 16
-	globals.AuthenticationServer.AccessKey = "REDACTED_FRIENDS_ACCESS_KEY"
+	globals.AuthenticationServer.AccessKey = globals.ReadExternalSetting("NN_FRIENDS_ACCESS_KEY")
 	globals.AuthenticationServer.BindPRUDPEndPoint(globals.AuthenticationEndpoint)
 	globals.AuthenticationServer.Listen(int(globals.Config.AuthenticationServerPort))
 }
