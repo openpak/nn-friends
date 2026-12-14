@@ -14,6 +14,10 @@ of truth; this file is the readable summary.
 Note: the early history below is the upstream project (Pretendo friends);
 OpenPak work starts at the port/fork commit.
 
+## v0.9.8 — 2026-12-14
+
+- Handle termination during service restarts. Drain gRPC and the optional account erasure listener before exiting. Game connections end with the process.
+
 ## v0.9.5 - 2026-11-11
 - The joinable presence of a friend's bridged Minecraft game matches a real host's (prds#177, first real-console test: the Join tab stayed empty): application
   data is `00000000 0881 0001 0f00 fa98 …` (read from the owner's Wii U hosting, 15:54:52; the older world reading differed at bytes 6-7

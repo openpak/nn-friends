@@ -40,3 +40,9 @@ network account info, principal info, Mii, 3DS profile, and the friendships, blo
 PID is on either side. Live sessions are dropped first. Nothing is kept: nn-friends holds no posts or messages.
 The core's `account_deleted` event calls the same function as a backstop. nn-account must still know the account
 when this runs, so the website erases nn-account last.
+
+## Process termination
+
+Send `SIGTERM` or `SIGINT` and allow at least ten seconds before forcing a stop.
+Drain gRPC and the optional account erasure listener before exiting. Game connections end with the process.
+Check the service logs before retrying interrupted writes.

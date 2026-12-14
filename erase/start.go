@@ -13,14 +13,14 @@ import (
 	"github.com/PretendoNetwork/friends/globals"
 )
 
-// Start builds Default and serves the erase endpoint on ERASE_ADDR (default
+// NewServer builds Default and configures the erase endpoint on ERASE_ADDR (default
 // :9099, container network only). Without ACCOUNT_ERASE_KEY the endpoint is
 // not served; the account_deleted event path still works.
-func Start() {
+func NewServer() *http.Server {
 	db, err := sql.Open("postgres", globals.Config.PostgresURI)
 	if err != nil {
 		globals.Logger.Criticalf("erase: postgres: %v", err)
-		return
+		return nil
 	}
 	db.SetMaxOpenConns(2)
 	Default = &Eraser{
@@ -36,7 +36,7 @@ func Start() {
 	key := os.Getenv("ACCOUNT_ERASE_KEY")
 	if key == "" {
 		globals.Logger.Warning("ACCOUNT_ERASE_KEY not set: the erase endpoint is not served")
-		return
+		return nil
 	}
 	addr := os.Getenv("ERASE_ADDR")
 	if addr == "" {
@@ -52,9 +52,7 @@ func Start() {
 		return n, err
 	})
 	srv := &http.Server{Addr: addr, Handler: h, ReadHeaderTimeout: 10 * time.Second}
-	if err := srv.ListenAndServe(); err != nil {
-		globals.Logger.Criticalf("erase: listener: %v", err)
-	}
+	return srv
 }
 
 func dropSessions(pids []uint32) {

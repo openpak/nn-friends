@@ -1,7 +1,12 @@
 package main
 
 import (
-	"sync"
+	"context"
+	"log"
+	"os"
+	"os/signal"
+	"syscall"
+	"time"
 
 	"github.com/PretendoNetwork/friends/coreevents"
 	"github.com/PretendoNetwork/friends/crossnotify"
@@ -11,13 +16,17 @@ import (
 	"github.com/PretendoNetwork/friends/nex"
 )
 
-var wg sync.WaitGroup
-
 func main() {
-	wg.Add(3)
+	ctx, stop := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
+	defer stop()
+	gs, lis := grpc.NewServer()
+	admin := erase.NewServer()
+	errs := make(chan error, 2)
+	go func() { errs <- gs.Serve(lis) }()
+	if admin != nil {
+		go func() { errs <- admin.ListenAndServe() }()
+	}
 
-	go erase.Start()
-	go grpc.StartGRPCServer()
 	go nex.StartAuthenticationServer()
 	go nex.StartSecureServer()
 	go coreevents.Start()
@@ -26,5 +35,11 @@ func main() {
 	// platforms back out to the consoles here.
 	go crosspresence.Start(crossnotify.Tick)
 
-	wg.Wait()
+	select {
+	case err := <-errs:
+		log.Fatalf("listener stopped: %v", err)
+	case <-ctx.Done():
+	}
+	stop()
+	drain(6*time.Second, gs, admin)
 }

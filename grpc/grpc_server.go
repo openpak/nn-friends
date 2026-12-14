@@ -19,7 +19,7 @@ type gRPCFriendsV2Server struct {
 	pbv2.UnimplementedFriendsServiceServer
 }
 
-func StartGRPCServer() {
+func NewServer() (*grpc.Server, net.Listener) {
 	listener, err := net.Listen("tcp", fmt.Sprintf(":%d", globals.Config.GRPCServerPort))
 	if err != nil {
 		log.Fatalf("failed to listen: %v", err)
@@ -34,7 +34,5 @@ func StartGRPCServer() {
 
 	log.Printf("server listening at %v", listener.Addr())
 
-	if err := server.Serve(listener); err != nil {
-		log.Fatalf("failed to serve: %v", err)
-	}
+	return server, listener
 }
