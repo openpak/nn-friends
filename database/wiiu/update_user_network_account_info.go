@@ -26,5 +26,6 @@ func UpdateNetworkAccountInfo(pid uint32, nnaInfo friends_wiiu_types.NNAInfo, _ 
 		return err
 	}
 
-	return UpdateUserPrincipalBasicInfo(pid, nnaInfo.PrincipalBasicInfo)
+	// The console echoes a local profile. Only nn-account can refresh this cache.
+	return EnsureProfiles([]uint32{pid})
 }

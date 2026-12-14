@@ -39,7 +39,9 @@ func UpdateAndGetAllInformation(err error, packet nex.PacketInterface, callID ui
 
 	connectedUser.PresenceV2 = presence.Copy().(friends_wiiu_types.NintendoPresenceV2)
 
-	database_wiiu.UpdateNetworkAccountInfo(pid, nnaInfo, birthday)
+	if err := database_wiiu.UpdateNetworkAccountInfo(pid, nnaInfo, birthday); err != nil {
+		globals.Logger.Warningf("[Wii U] network profile update failed: %v", err)
+	}
 
 	principalPreference, err := database_wiiu.GetUserPrincipalPreference(pid)
 	if err != nil {
