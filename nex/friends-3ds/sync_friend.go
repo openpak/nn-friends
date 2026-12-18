@@ -11,6 +11,8 @@ import (
 	"github.com/PretendoNetwork/nex-go/v2/types"
 	friends_3ds "github.com/PretendoNetwork/nex-protocols-go/v2/friends-3ds"
 	friends_3ds_types "github.com/PretendoNetwork/nex-protocols-go/v2/friends-3ds/types"
+	"google.golang.org/grpc/codes"
+	"google.golang.org/grpc/status"
 )
 
 func SyncFriend(err error, packet nex.PacketInterface, callID uint32, lfc types.UInt64, pids types.List[types.PID], lfcList types.List[types.UInt64]) (*nex.RMCMessage, *nex.Error) {
@@ -39,6 +41,12 @@ func SyncFriend(err error, packet nex.PacketInterface, callID uint32, lfc types.
 		if !hasPID {
 			err := database_3ds.RemoveFriendship(uint32(connection.PID()), uint32(relationship.PID))
 			if err != nil && err != database.ErrFriendshipNotFound {
+				if status.Code(err) == codes.PermissionDenied {
+					// Protected official friend (e.g. PakkaOfficial) not yet in
+					// the 3DS's local friend list: keep it intact without
+					// failing the rest of SyncFriend.
+					continue
+				}
 				globals.Logger.Critical(err.Error())
 				return nil, nex.NewError(nex.ResultCodes.FPD.Unknown, "") // TODO - Add error message
 			}
